@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A single-notebook learning project that implements a GPT-style LLM from scratch, following Sebastian Raschka's *Build a Large Language Model From Scratch*, targeting Intel hardware. Nearly all work happens in `llm_from_scratch.ipynb` (~194 cells). There are no `.py` source files — code is authored and run as notebook cells.
+A learning project that implements a GPT-style LLM from scratch, following Sebastian Raschka's *Build a Large Language Model From Scratch*, targeting Intel hardware. Work happens in one notebook per chapter (`ch02_text_data.ipynb`, `ch03_attention.ipynb`, `ch04_gpt_model.ipynb`, `ch05_pretraining.ipynb`, `ch06_classification_finetuning.ipynb`), each runnable on its own. `llm_from_scratch.ipynb` is the original all-in-one notebook they were split from.
+
+Each chapter notebook starts with a **Setup** cell that imports what it needs from earlier chapters via the `llm/` package (`llm/ch02.py` … `llm/ch05.py`), which holds copies of the *final* versions of reusable code (dataloader, `MultiHeadAttention`, `GPTModel` + parts, training/generation/weight-loading helpers). Concepts are still built step by step inside the notebooks; the modules are the "finished" copies. When a chapter is complete and a later chapter needs its code, copy the final versions into a new `llm/chXX.py`. If notebook code that's also in `llm/` changes, update the module too. Notebooks live in the repo root so relative paths (`the-verdict.txt`, `models/`, `train.csv`, `gpt_download.py`) work.
 
 ## Environment & commands
 
@@ -12,7 +14,7 @@ Dependencies are managed with `uv` (`pyproject.toml`, `uv.lock`, Python pinned t
 
 - `uv sync` — install declared dependencies into `.venv`
 - `uv run jupyter lab` (or `jupyter notebook`) — launch the notebook
-- `uv run jupyter nbconvert --to notebook --execute --inplace llm_from_scratch.ipynb` — run the whole notebook end-to-end
+- `uv run jupyter nbconvert --to notebook --execute --inplace ch05_pretraining.ipynb` — run one chapter notebook end-to-end
 
 There is no test suite, linter, or build step.
 
@@ -20,11 +22,13 @@ There is no test suite, linter, or build step.
 
 ## Notebook structure
 
-The notebook builds the model incrementally, mirroring the book's chapters. Sections (by markdown header):
+The notebooks build the model incrementally, mirroring the book's chapters:
 
 - **Ch. 2 — Working with text data**: regex tokenizer (`basic_tokenizer`), `SimpleTokenizerV1`/`V2` (vocab + `<|unk|>`/`<|endoftext|>` special tokens), byte-pair encoding via `tiktoken`, then `GPTDatasetV1` + `create_dataloader_v1` for sliding-window input/target pairs.
 - **Ch. 3 — Attention**: progression of `SelfAttention_v1` → `SelfAttention_v2` (uses `nn.Linear`) → `CausalAttention` (masking + dropout) → `MultiHeadAttentionWrapper` (stacked heads) → `MultiHeadAttention` (single matrix with weight splits). Each class is a refinement of the previous — preserve this teaching progression rather than collapsing them.
-- **Ch. 4 — GPT model**: `DummyGPTModel`/`DummyTransformerBlock`/`DummyLayerNorm` placeholders, then real `LayerNorm`, `GELU`, and `FeedForward` implementations.
+- **Ch. 4 — GPT model**: `DummyGPTModel`/`DummyTransformerBlock`/`DummyLayerNorm` placeholders, then real `LayerNorm`, `GELU`, `FeedForward`, `TransformerBlock`, `GPTModel`, and `generate_text_simple`.
+- **Ch. 5 — Pretraining**: loss/perplexity, train/val loaders, `train_model_simple`, decoding strategies (temperature, top-k, `generate`), saving/loading `models/model.pth`, and loading OpenAI GPT-2 weights (`gpt_download.py`, `load_weights_into_gpt`, cached in `models/gpt2/`).
+- **Ch. 6 — Classification fine-tuning** (in progress): SMS spam dataset, `SpamDataset`, loading pretrained GPT-2 and replacing the output head.
 
 `the-verdict.txt` (Edith Wharton, "The Verdict") is the text corpus used throughout for tokenization and dataloader examples.
 
