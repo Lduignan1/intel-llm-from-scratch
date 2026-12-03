@@ -18,6 +18,8 @@ Dependencies are managed with `uv` (`pyproject.toml`, `uv.lock`, Python pinned t
 
 There is no test suite, linter, or build step.
 
+**Offline use:** `tiktoken.get_encoding("gpt2")` normally downloads its vocab files. Notebooks call `llm.tokenizer.setup_offline_tiktoken()` in their setup first, which seeds tiktoken's cache from `models/gpt2/*/vocab.bpe` + `encoder.json` (gitignored; synced with the weights). Any new notebook using the GPT-2 tokenizer should do the same.
+
 **Important dependency gap:** the notebook imports `torch`, `tiktoken`, and `matplotlib`, but `pyproject.toml` only declares `jupyter`. These ML libraries are not in `uv.lock` and must be installed separately (e.g. `uv pip install torch tiktoken matplotlib`). When adding code that needs a new library, expect to install it manually rather than assuming `uv sync` provides it.
 
 ## Notebook structure
